@@ -1,3 +1,7 @@
-# A Quick Recap
+# Synopsis
+Astro, named in commemoration of our founding mentor, Mr. Luther Richardson, was built to play the 2023 FRC game, Charged Up. The mechanical design was inspired by many notable teams including the PINK Team and Robonauts, but it ultimately became its own unique creation, as any robot made by a group of creative, young students would become. 
 
-Astro, named in commemoration of our founding mentor, Mr. Luther Richardson, was built to play the 2023 FRC game, Charged Up. The mechanical design was inspired by many notable teams including the PINK Team and Robonauts, but it ultimately became its own unique creation, as any robot made by a group of creative, young students would become. Throughout the competition season, we endured many challenges from CAN breaks to field faults and pushed through nearly all of them. Sadly, we succumbed to our challenges and could not make it to Worlds. 
+Throughout the competition season, we persevered through many trials and tribulations at nearly every competition. Despite all of this, we were able to secure a victory as part of the winning alliance at the Gwinnett competition. Unfortunately, we were not able to maintain that momentum at the State competition due to a variety of issues including mechanical, electrical, and unluckiness. Ultimately, we could not qualify for Worlds, but we remained proud of our robot for all it had completed. 
+
+# Purpose
+The necessity for a functional robot during the competition season often unfairly excludes rookie programmers to learn and be involved with the robot. Oftentimes, a rookie will be assigned a side project. Thus, it is extremely important for those rookies to catch up when possible in order to prepare them for the next build season. To you rookies and anyone reading this, good luck on your endeavors and let us begin our journey.
