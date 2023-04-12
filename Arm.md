@@ -3,12 +3,45 @@ The system that scores and picks up game elements for the Charged Up game is col
 
 # Three Separate Systems
 ## Shoulder
-The shoulder pivots on the A-frame and is controlled via two Neos on a 132.741 to 1 gear ratio. Since the motors work in unison, we can designate one as the leader and the other as the follower. The angle of the shoulder is read by its CANCoder. 
+The shoulder pivots on the A-frame and is controlled via two Neos on a 132.741 to 1 gear ratio. Since the motors work in unison, we can designate one as the leader and the other as the follower. The characteristics of the leader will be automatically applied to the follower. The angle of the shoulder is read by its CANCoder. 
+
+<details>
+
+<summary>Configurations for the leader and follower motor</summary>
+
 Let us define the devices for the shoulder. 
-```
+```java
 private CSP_SparkMax leader = new CSP_SparkMax(Constants.ids.SHOULDER_LEADER);
 private CSP_SparkMax follower = new CSP_SparkMax(Constants.ids.SHOULDER_FOLLOWER);
 private WPI_CANCoder encoder = new WPI_CANCoder(Constants.ids.SHOULDER_ENCODER);
 ```
 
+Now that the device objects are created, it needs to be configured
+```java
+// configs for the encoder 
+encoder.configFactoryDefault();
+encoder.clearStickyFaults();
+encoder.configAbsoluteSensorRange(AbsoluteSensorRange.Signed_PlusMinus180);
+encoder.setPosition(0.0);
+encoder.configSensorDirection(false);
+encoder.configMagnetOffset(-Constants.arm.shoulder.ZERO);
 
+// configs for the leader
+leader.setScalar(1 / Constants.arm.shoulder.ROTATIONS_PER_DEGREE);
+leader.setInverted(true);
+leader.setBrake(true);
+leader.setEncoder(encoder.getAbsolutePosition());
+
+// configs for the follower
+follower.setBrake(true); // extra reassurance, not sure if needed
+follower.follow(leader);
+```
+</details>
+
+The hardware is now completely set up to be controlled. This system will need a trapezoidal profiled PID controlled due to the fact that we do not want massive acceleration and deceleration that is typical with a normal PID controller. In addition to the typical PID values, a profiled PID also needs a maximum velocity and acceleration. 
+
+<details>
+
+<summary>Configuration for the profiled PID controller</summary>
+`bruh`
+</details>
