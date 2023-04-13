@@ -50,12 +50,17 @@ private ProfiledPIDController pid =
 Now the object is created, the PID needs to be configured.
 ```java
 pid.reset(getAngle());
-pid.enableContinuousInput(-180, 180);
 pid.setTolerance(Constants.arm.shoulder.ALLOWED_ERROR);
 ```
 Additionally, to help counteract the torque exerted on the shoulder by gravity, a simple arm feedforward can be implemented, but through testing during the season, we determined that the PID alone was sufficient to maintain the angle. 
 ***
-To make use of the motor controller, the `.calculate` method on the PID object inside of a method. In our implementation, we must also restrict how far the shoulder can travel in order to prevent a collision with the chassis. Ideally, this should lay within the motor controller, but an implementation in the method is sufficient as well. Here is the implementation of the software limits in the method that sets the angle of the shoulder. 
+To make use of the motor controller, the `.calculate` method on the PID object inside of a method. 
+```java
+public void setAngle(double angle) {
+   set(pid.calculate(getAngle(), angle);
+}
+
+In our implementation, we should also restrict how far the shoulder can travel in order to prevent a collision with the chassis. Ideally, this should lay within the motor controller, but an implementation in the method is sufficient as well. Unfortunately, we never got to that. However, here is the implementation of the software limits in the method that sets the angle of the shoulder. 
 
 ```java
 public void setAngle(double angle) {
@@ -69,3 +74,51 @@ public void setAngle(double angle) {
 }
 ```
 Previously, the implementation laid within the `set(double percent)` method in the shoulder class. Upon reaching the limit angle, the `percent` would set to be `0.0`. Although this seems right at first, when there is zero power sent to the motors, the shoulder would droop due to its inability to hold up against gravity. Thus, the point would be reached and power would be eliminated, but the gravitational force would cause it to continue past the point. 
+
+The last important feature of the shoulder class is the `setFlip(boolean isFlipped)` method. Since the shoulder is made to pick up pieces on both sides of the robot, there needs to be a variable that describes if it is flipped or not. This variable has to be a class variable that changes when it is set to be flipped or not. In addition, it needs to be accessed by other classes to change the setpoints of each part of the arm depending on if it is flipped. 
+
+```java
+private boolean isFlipped;
+
+public void setFlip(boolean isFlipped) {
+  this.isFlipped = isFlipped;
+}
+
+public boolean getIsFlipped() {
+  return isFlipped;
+}
+```
+## Wrist 
+The wrist is extremely similar to the shoulder since it seems to go to a specific angle. The wrist is controlled by a Neo550 that is on a 100 to 1 gear ratio. The current angle used to be read by a CANCoder, but after inconsistencies with its positioning, it was removed and replaced with the Neo550's internal encoder. As a result, at the beginning of ever match, the wrist had to be "zeroed" at its maximum point facing the front of the robot. 
+
+Let us define the hardware of the wrist.
+```java
+private CSP_SparkMax motor = new CSP_SparkMax(Constants.ids.WRIST);
+```
+Now that the device object is made, it needs to be configured. 
+```
+motor.setScalar(1 / Constants.arm.wrist.ROTATIONS_PER_DEGREE);
+motor.setBrake(true);
+motor.setEncoder(Constants.arm.wrist.UPPER_LIMIT);
+```
+***
+Again, the wrist will need a profiled PID in order to prevent massive acceleration and deceleration that could potentially harm the wrist. 
+```java
+private ProfiledPIDController pid =
+    new ProfiledPIDController(
+        Constants.arm.wrist.kP,
+        Constants.arm.wrist.kI,
+        Constants.arm.wrist.kD,
+        Constants.arm.wrist.CONSTRAINTS);
+``` 
+Then the PID needs to be configured.
+```java
+pid.reset(Constants.arm.wrist.UPPER_LIMIT);
+pid.setTolerance(Constants.arm.wrist.ALLOWED_ERROR);
+```
+Ideally, we would also have a feedforward to hold itself up against gravity, but similar to the shoulder, we found that the PID alone is sufficient. 
+***
+
+
+## Telescope
+The telescope has gone through many changes throughout the duration of the season. Most importantly are the motor and gear ratio swap due to a previous lack of torque. 
