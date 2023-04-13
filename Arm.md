@@ -5,10 +5,6 @@ The system that scores and picks up game elements for the Charged Up game is col
 ## Shoulder
 The shoulder pivots on the A-frame and is controlled via two Neos on a 132.741 to 1 gear ratio. Since the motors work in unison, we can designate one as the leader and the other as the follower. The characteristics of the leader will be automatically applied to the follower. The angle of the shoulder is read by its CANCoder. 
 
-<details>
-
-<summary>Configurations for the leader and follower motor</summary>
-
 Let us define the devices for the shoulder. 
 ```java
 private CSP_SparkMax leader = new CSP_SparkMax(Constants.ids.SHOULDER_LEADER);
@@ -36,12 +32,24 @@ leader.setEncoder(encoder.getAbsolutePosition());
 follower.setBrake(true); // extra reassurance, not sure if needed
 follower.follow(leader);
 ```
-</details>
+The hardware is now completely set up to be controlled. This system will need a trapezoidal profiled PID controlled due to the fact that we do not want massive acceleration and deceleration that is typical with a normal PID controller because it will cause violent jerking to the rest of the robot. In addition to the typical PID values, a profiled PID also needs a maximum velocity and acceleration. 
 
-The hardware is now completely set up to be controlled. This system will need a trapezoidal profiled PID controlled due to the fact that we do not want massive acceleration and deceleration that is typical with a normal PID controller. In addition to the typical PID values, a profiled PID also needs a maximum velocity and acceleration. 
+Create the profiled PID controller object.
+```java
+private ProfiledPIDController pid =
+   new ProfiledPIDController(
+       Constants.arm.shoulder.kP,
+       Constants.arm.shoulder.kI,
+       Constants.arm.shoulder.kD,
+       Constants.arm.shoulder.CONSTRAINTS);
+```
 
-<details>
 
-<summary>Configuration for the profiled PID controller</summary>
-`bruh`
-</details>
+Now the object is created, the PID needs to be configured.
+```java
+pid.reset(getAngle());
+pid.enableContinuousInput(-180, 180);
+pid.setTolerance(Constants.arm.shoulder.ALLOWED_ERROR);
+```
+
+
