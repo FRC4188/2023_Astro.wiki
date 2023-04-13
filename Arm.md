@@ -59,9 +59,8 @@ To make use of the motor controller, the `.calculate` method on the PID object i
 public void setAngle(double angle) {
    set(pid.calculate(getAngle(), angle);
 }
-
+```
 In our implementation, we should also restrict how far the shoulder can travel in order to prevent a collision with the chassis. Ideally, this should lay within the motor controller, but an implementation in the method is sufficient as well. Unfortunately, we never got to that. However, here is the implementation of the software limits in the method that sets the angle of the shoulder. 
-
 ```java
 public void setAngle(double angle) {
   if (getAngle() > Constants.arm.shoulder.UPPER_LIMIT) {
@@ -96,7 +95,7 @@ Let us define the hardware of the wrist.
 private CSP_SparkMax motor = new CSP_SparkMax(Constants.ids.WRIST);
 ```
 Now that the device object is made, it needs to be configured. 
-```
+```java
 motor.setScalar(1 / Constants.arm.wrist.ROTATIONS_PER_DEGREE);
 motor.setBrake(true);
 motor.setEncoder(Constants.arm.wrist.UPPER_LIMIT);
