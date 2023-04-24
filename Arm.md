@@ -120,4 +120,26 @@ Ideally, we would also have a feedforward to hold itself up against gravity, but
 
 
 ## Telescope
-The telescope has gone through many changes throughout the duration of the season. Most importantly are the motor and gear ratio swap due to a previous lack of torque. 
+The telescope is the primary mechanism for vertical displacement of the arm. It allows it to reach different heights in order to score the game piece. The telescope has gone through many changes throughout the duration of the season. Most importantly are the motor and gear ratio swap due to a previous lack of torque. It currently feature a REV magnetic limit switch and a Falcon 500. Although the gear ratio is not exactly known, we estimated that for ever meter that the telescope travelled, the encoder ticks would read 81920. The limit switch allows the telescope to reset its position to some known position just in case it gets off position for any reason. 
+
+Let us define the devices for the telescope.
+```java
+private CSP_Falcon motor = new CSP_Falcon(Constants.ids.TELESCOPE);
+private DigitalInput limitSwitch = new DigitalInput(Constants.ids.TELESCOPE_LIMIT_SWITCH);
+```
+
+Now that the device objects are made, they need to be set up. 
+```java
+motor.setInverted(true);
+motor.setBrake(true);
+motor.setEncoder(Constants.arm.telescope.LOWER_LIMIT);
+motor.configForwardSoftLimitThreshold(Constants.arm.telescope.UPPER_LIMIT);
+motor.configReverseSoftLimitThreshold(Constants.arm.telescope.LOWER_LIMIT);
+motor.configForwardSoftLimitEnable(true);
+motor.configReverseSoftLimitEnable(true);
+
+pid.reset(0.1875);
+pid.setTolerance(Constants.arm.telescope.ALLOWED_ERROR);
+```
+Notice that the Falcon has the `ForwardSoftLimit` and `ReverseSoftLimit` configured. These serve as the software limits for the telescope system, but their implementation could also lie in the `setPosition` method similar to the wrist and the shoulder. 
+***
